@@ -154,7 +154,7 @@ def _merge_constancia_from_sheet(
     items_json: str,
 ) -> bool:
     cur = conn.execute(
-        "SELECT items_json, number, client_name FROM constancias WHERE id = ?",
+        "SELECT items_json, number, client_name, owner_user_id FROM constancias WHERE id = ?",
         (target_id,),
     ).fetchone()
     if not cur:
@@ -166,7 +166,9 @@ def _merge_constancia_from_sheet(
         )
         return True
     if _items_json_is_empty(cur[0] or ""):
-        alt_json = find_items_json_for_constancia(conn, cur[1] or "", cur[2] or "", exclude_id=target_id)
+        alt_json = find_items_json_for_constancia(
+            conn, cur[1] or "", cur[2] or "", exclude_id=target_id, owner_user_id=cur[3]
+        )
         if alt_json:
             conn.execute(
                 "UPDATE constancias SET items_json = ? WHERE id = ?",
@@ -179,6 +181,9 @@ def _merge_constancia_from_sheet(
 def _fix_sqlite_sequence(conn: sqlite3.Connection, table: str) -> None:
     row = conn.execute(f"SELECT MAX(id) FROM {table}").fetchone()
     max_id = int(row[0] or 0) if row else 0
+    # Nunca retroceder: puede haber ids reservados de otros usuarios aún sin importar.
+    seq = conn.execute("SELECT MAX(seq) FROM sqlite_sequence WHERE name = ?", (table,)).fetchone()
+    max_id = max(max_id, int(seq[0] or 0) if seq else 0)
     conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))
     if max_id > 0:
         conn.execute(

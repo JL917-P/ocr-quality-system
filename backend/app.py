@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import logging
@@ -8,6 +9,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -123,10 +125,12 @@ from google_sheets import (
     TAB_TRANSPORTES,
     delete_row_by_id,
     preserve_user_text,
+    read_max_constancia_id,
     run_manual_resync,
     run_startup_sheets_backup_check,
     run_sync_after_create,
     run_sync_after_delete,
+    sheets_credentials_configured,
     sync_client_created,
     sync_client_upsert,
     sync_constancia_created,
@@ -442,6 +446,43 @@ def _env_owner_from_request(request: Request, user: dict) -> int:
         conn.commit()
     request.state.env_owner_id = owner_id
     return owner_id
+
+
+_constancia_ids_reserved = False
+CONSTANCIA_ID_LOOKUP_TIMEOUT_SEC = 8
+
+
+async def _reserve_constancia_ids() -> None:
+    """Evita reutilizar el id de una constancia de otro usuario.
+
+    Tras un reinicio, SQLite solo contiene los entornos ya abiertos, pero Sheets los
+    tiene todos. La numeración continúa desde el mayor id de Sheets. Si Sheets no
+    responde, continúa desde la hora actual en segundos, que no choca con ids previos.
+    """
+    global _constancia_ids_reserved
+    if _constancia_ids_reserved or not sheets_credentials_configured():
+        return
+    floor: int | None = None
+    try:
+        floor = await asyncio.wait_for(
+            asyncio.to_thread(read_max_constancia_id), CONSTANCIA_ID_LOOKUP_TIMEOUT_SEC
+        )
+    except Exception:
+        logging.getLogger(__name__).exception("[IDS] No se pudo leer el último id en Sheets")
+    if floor is None:
+        floor = int(time.time())
+        logging.getLogger(__name__).warning("[IDS] Sheets no disponible; ids desde %s", floor)
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT MAX(seq) FROM sqlite_sequence WHERE name = 'constancias'"
+        ).fetchone()
+        if floor > int(row[0] or 0):
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = 'constancias'")
+            conn.execute(
+                "INSERT INTO sqlite_sequence (name, seq) VALUES ('constancias', ?)", (floor,)
+            )
+        conn.commit()
+    _constancia_ids_reserved = True
 
 
 def _require_owned_row(conn: sqlite3.Connection, table: str, record_id: int, owner_id: int) -> None:
@@ -3137,6 +3178,7 @@ async def create_constancia(
         raise HTTPException(status_code=400, detail="Selecciona al menos una constancia.")
     cencosud_dual = normalize_cencosud_dual(payload.get("cencosud_dual"))
     actor = _actor_label(user)
+    await _reserve_constancia_ids()
     created_at = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(DB_PATH) as conn:
         items_snap = normalize_items_for_save(conn, items, owner_user_id=owner_id)
@@ -3257,7 +3299,7 @@ def list_constancias(
             items = parse_items_json(row[8])
             if not items:
                 alt_json = find_items_json_for_constancia(
-                    conn, row[1] or "", row[3] or "", exclude_id=row[0]
+                    conn, row[1] or "", row[3] or "", exclude_id=row[0], owner_user_id=owner_id
                 )
                 if alt_json:
                     items = parse_items_json(alt_json)
@@ -3406,7 +3448,9 @@ def restore_constancia_items_from_history(constancia_id: int) -> JSONResponse:
         restored = restore_items_from_history(conn, constancia_id)
         source = "historial"
         if not restored:
-            alt_json = find_items_json_for_constancia(conn, row[2] or "", row[3] or "", exclude_id=constancia_id)
+            alt_json = find_items_json_for_constancia(
+                conn, row[2] or "", row[3] or "", exclude_id=constancia_id, owner_user_id=owner_for_sync
+            )
             if alt_json:
                 restored = parse_items_json(alt_json)
                 source = "duplicado"
@@ -3593,7 +3637,9 @@ def get_constancia(
             raise HTTPException(status_code=404, detail="Constancia no encontrada.")
         items = parse_items_json(row[8])
         if not items:
-            alt_json = find_items_json_for_constancia(conn, row[1] or "", row[3] or "", exclude_id=constancia_id)
+            alt_json = find_items_json_for_constancia(
+                conn, row[1] or "", row[3] or "", exclude_id=constancia_id, owner_user_id=owner_id
+            )
             if alt_json:
                 items = parse_items_json(alt_json)
                 conn.execute(

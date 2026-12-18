@@ -566,6 +566,35 @@ def delete_row_by_id(tab: str, headers: Sequence[str], record_id: int) -> bool:
     return True
 
 
+def sheets_credentials_configured() -> bool:
+    return bool((os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON") or "").strip()) or CREDENTIALS_PATH.is_file()
+
+
+def read_max_constancia_id() -> Optional[int]:
+    """Mayor id en CONSTANCIAS, de todos los usuarios. None si Sheets no responde.
+
+    Lee la hoja sin caché: tras un deploy, la instancia anterior pudo agregar filas.
+    """
+    sheet = _get_worksheet_cached(TAB_CONSTANCIAS)
+    if sheet is None:
+        return None
+    ids, _ = _read_id_column(sheet)
+    return max(ids, default=0)
+
+
+def _is_other_constancia(sheet: gspread.Worksheet, row_num: int, created_at: Any) -> bool:
+    """True si la fila guardada es otra constancia que comparte el mismo id."""
+    global _metrics
+    col = HEADERS_CONSTANCIAS.index("created_at")
+    stored_row = _with_retry(
+        f"row_values({sheet.title},{row_num})", lambda: sheet.row_values(row_num)
+    )
+    _metrics.reads += 1
+    stored = preserve_user_text(stored_row[col] if len(stored_row) > col else "")
+    current = preserve_user_text(created_at)
+    return bool(stored and current and stored != current)
+
+
 def upsert_row_by_id(tab: str, headers: Sequence[str], values: Sequence[Any]) -> bool:
     """Actualiza la fila existente por id o la agrega si no está en Sheets."""
     state = get_tab_state(tab, headers)
@@ -850,6 +879,16 @@ def sync_constancia_created(
     created_at: str,
     owner_user_id: int | None = None,
 ) -> bool:
+    state = get_tab_state(TAB_CONSTANCIAS, HEADERS_CONSTANCIAS)
+    if state is None:
+        return False
+    row_num = _find_row_number_by_id(state.sheet, constancia_id)
+    if row_num is not None and _is_other_constancia(state.sheet, row_num, created_at):
+        logger.error(
+            "[SYNC] CONFLICTO | constancia id=%s ya pertenece a otra en Sheets; no se sobrescribe",
+            constancia_id,
+        )
+        return False
     return upsert_row_by_id(
         TAB_CONSTANCIAS,
         HEADERS_CONSTANCIAS,
