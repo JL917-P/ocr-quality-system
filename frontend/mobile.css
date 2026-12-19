@@ -404,3 +404,96 @@ body.page-mobile.auth-locked #mobileApp {
 .hidden {
   display: none !important;
 }
+
+/* —— Teléfono en horizontal: se aprovecha el ancho y se ahorra altura —— */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .mob-header {
+    padding: 5px 14px;
+  }
+
+  .mob-main {
+    padding: 8px 14px 20px;
+  }
+
+  .mob-toolbar {
+    margin-bottom: 8px;
+  }
+
+  .mob-btn {
+    padding: 9px 14px;
+  }
+
+  #mobileConstanciaList,
+  #mobConsultResults,
+  #mobConsultDetailItems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+
+  #mobileConstanciaList > .mob-empty,
+  #mobConsultResults > .mob-empty,
+  #mobConsultResults > .mob-consult-hint,
+  #mobConsultDetailItems > .mob-empty {
+    grid-column: 1 / -1;
+  }
+
+  #mobileConstanciaList > .mob-card,
+  #mobConsultResults > .mob-card,
+  #mobConsultDetailItems > .mob-card {
+    margin-bottom: 0;
+  }
+
+  #mobileFormView {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  #mobileFormView > :not(.mob-toolbar) {
+    grid-column: 1 / -1;
+  }
+
+  #mobileFormView > .mob-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  #mobileFormView > .mob-card .mob-field,
+  .mob-product-row .mob-field {
+    margin-bottom: 0;
+  }
+
+  .mob-product-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .mob-product-row-head {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  .mob-product-row > .mob-field:nth-child(2) {
+    grid-column: span 3;
+  }
+
+  .mob-product-row > .mob-date-row {
+    grid-column: span 3;
+    margin-bottom: 0;
+  }
+
+  .mob-field input {
+    padding: 8px 12px;
+  }
+}

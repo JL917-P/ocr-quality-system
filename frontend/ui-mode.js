@@ -75,6 +75,9 @@
     return true;
   }
 
+  // Activa phone.css en el panel completo cuando se abre desde un teléfono.
+  if (detectDevice() === "mobile") document.documentElement.classList.add("qc-phone");
+
   global.QCUiMode = {
     KEY: KEY,
     detectDevice: detectDevice,

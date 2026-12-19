@@ -1,0 +1,591 @@
+/* Panel completo en teléfonos, en vertical y en horizontal.
+   Solo aplica con html.qc-phone (lo pone ui-mode.js); PC y tablet no cambian. */
+html.qc-phone {
+  --ph-bar: 50px;
+  --ph-dock: 58px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* —— Menú lateral como panel superpuesto —— */
+html.qc-phone #adminLayout .sidebar,
+html.qc-phone #adminLayout:not(.sidebar-open) .sidebar {
+  width: 0 !important;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+
+html.qc-phone #adminLayout:not(.sidebar-open) .sidebar-footer {
+  display: none;
+}
+
+html.qc-phone #adminLayout.sidebar-open .sidebar {
+  width: min(270px, 84vw) !important;
+  background: linear-gradient(180deg, #101412 0%, #1a3330 58%, #0f766e 100%);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
+  z-index: 250;
+}
+
+html.qc-phone #adminLayout .main-wrap,
+html.qc-phone #adminLayout.sidebar-open .main-wrap {
+  width: 100%;
+  margin-left: 0;
+  min-height: 100dvh;
+}
+
+html.qc-phone #adminLayout .sidebar-backdrop {
+  left: 0;
+  z-index: 240;
+  background: rgba(12, 35, 64, 0.5);
+}
+
+html.qc-phone #adminLayout.sidebar-open .sidebar-backdrop {
+  display: block !important;
+}
+
+html.qc-phone #adminLayout .sidebar-brand {
+  padding-right: 58px;
+}
+
+html.qc-phone #adminLayout .sidebar-brand .brand {
+  font-size: 0.95rem;
+}
+
+html.qc-phone .auth-login-row label {
+  color: #cbd5e1;
+}
+
+html.qc-phone #adminLayout .sidebar-nav {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* —— Barra superior compacta con menú, inicio, título y avisos —— */
+html.qc-phone #adminLayout .sidebar-toggle,
+html.qc-phone #adminLayout .sidebar-home-btn {
+  position: fixed;
+  top: 5px;
+  right: auto;
+  transform: none;
+  box-shadow: none;
+}
+
+html.qc-phone #adminLayout .sidebar-toggle {
+  left: 8px;
+}
+
+html.qc-phone #adminLayout .sidebar-home-btn {
+  left: 54px;
+}
+
+html.qc-phone #adminLayout.sidebar-open .sidebar-toggle {
+  position: absolute;
+  top: 14px;
+  left: auto;
+  right: 10px;
+}
+
+html.qc-phone #adminLayout.sidebar-open .sidebar-home-btn {
+  display: none;
+}
+
+html.qc-phone #adminLayout .page-header,
+html.qc-phone #adminLayout.layout--ocr-header-hidden .page-header {
+  position: sticky;
+  top: 0;
+  z-index: 130;
+  flex-direction: row;
+  align-items: center;
+  flex: 0 0 var(--ph-bar);
+  height: var(--ph-bar);
+  max-height: none;
+  padding: 0 8px 0 104px !important;
+  gap: 8px;
+  overflow: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.qc-phone #adminLayout:has(#section-home:not(.hidden)) .page-header {
+  padding-left: 58px !important;
+}
+
+html.qc-phone #adminLayout .page-header-brand {
+  display: none !important;
+}
+
+html.qc-phone #adminLayout:has(#section-home:not(.hidden)) .page-header-brand {
+  display: flex !important;
+}
+
+html.qc-phone #adminLayout .page-header .brand-mark {
+  width: 34px;
+  height: 34px;
+}
+
+html.qc-phone #adminLayout .page-header-section {
+  position: static !important;
+  order: 0;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0;
+  max-width: none !important;
+  padding: 0;
+  transform: none !important;
+  text-align: left !important;
+}
+
+html.qc-phone #adminLayout .page-header-section-title {
+  font-size: 1rem;
+}
+
+html.qc-phone #adminLayout .page-header-section-subtitle {
+  display: none;
+}
+
+html.qc-phone #adminLayout .page-header-actions {
+  position: static;
+  flex: 0 0 auto;
+  flex-direction: row;
+  width: auto;
+  gap: 6px;
+  margin-left: auto;
+}
+
+html.qc-phone #adminLayout .page-header-actions .btn {
+  width: auto;
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+html.qc-phone #adminLayout .page-header-actions .notif-panel {
+  position: fixed;
+  top: calc(var(--ph-bar) + 4px);
+  right: 8px;
+  left: auto;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--ph-bar) - 16px);
+  overflow: auto;
+}
+
+html.qc-phone #adminLayout .page-header-actions .notif-panel .btn {
+  font-size: 12px;
+}
+
+html.qc-phone #adminLayout .header-user-profile {
+  display: none;
+}
+
+/* —— Contenido a todo el ancho —— */
+html.qc-phone #adminLayout .content,
+html.qc-phone #adminLayout .content:has(section:not(.hidden)) {
+  display: block;
+  padding: 10px 10px 24px;
+  overflow: visible;
+}
+
+html.qc-phone #adminLayout .container {
+  display: block;
+  max-width: none;
+  z-index: auto; /* las ventanas emergentes deben quedar sobre la barra superior */
+}
+
+html.qc-phone #section-constancias:not(.hidden),
+html.qc-phone #section-trazabilidad:not(.hidden) {
+  display: block;
+}
+
+html.qc-phone #section-trazabilidad > .card + .card {
+  margin-top: 8px;
+}
+
+html.qc-phone #adminLayout section > .card {
+  min-height: 0;
+  margin-bottom: 10px;
+  padding: 10px;
+}
+
+html.qc-phone #adminLayout input:not([type="checkbox"]):not([type="radio"]),
+html.qc-phone #adminLayout select,
+html.qc-phone #adminLayout textarea {
+  font-size: 16px;
+}
+
+/* —— Filtros y botones: se acomodan al ancho disponible —— */
+html.qc-phone #adminLayout .toolbar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+html.qc-phone #adminLayout .toolbar > .field,
+html.qc-phone #adminLayout .toolbar > .toolbar-right {
+  flex: 1 1 150px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  align-items: stretch;
+  text-align: left;
+}
+
+html.qc-phone #adminLayout .toolbar .table-actions {
+  flex-wrap: nowrap;
+}
+
+html.qc-phone #adminLayout .toolbar .table-actions select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.qc-phone #adminLayout .toolbar .toolbar-label-spacer {
+  display: none;
+}
+
+html.qc-phone #adminLayout .actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+html.qc-phone #adminLayout .pager {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  position: sticky;
+  left: 0;
+}
+
+/* —— Tablas: se deslizan dentro de su tarjeta, sin encimar columnas —— */
+html.qc-phone #adminLayout section .card:has(> table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.qc-phone #adminLayout section .card > table {
+  min-width: 560px;
+}
+
+html.qc-phone #section-transports .card > table,
+html.qc-phone #section-makro .card > table {
+  min-width: 0 !important;
+}
+
+html.qc-phone #section-products .card > table {
+  min-width: 1140px !important;
+}
+
+html.qc-phone #section-constancias .constancias-table-scroll,
+html.qc-phone #section-trazabilidad .trace-table-scroll {
+  min-width: 0;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.qc-phone #section-trazabilidad .card > table {
+  min-width: 1100px !important;
+}
+
+html.qc-phone #section-constancias .constancias-table {
+  min-width: 1000px;
+}
+
+html.qc-phone #section-constancias .constancias-table td {
+  height: 42px;
+  font-size: 12px;
+}
+
+html.qc-phone #section-constancias .constancias-table .btn-mini {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+html.qc-phone #section-constancias .constancias-table-card {
+  padding: 8px 0 0 !important;
+}
+
+html.qc-phone #section-constancias .constancias-pager .btn {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+html.qc-phone #section-constancias .constancias-command-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  width: auto;
+  max-width: none !important;
+  margin: 0 8px 8px !important;
+  gap: 8px;
+}
+
+html.qc-phone #section-constancias .constancias-command-sep,
+html.qc-phone #section-ocr .ocr-command-sep {
+  display: none;
+}
+
+html.qc-phone #section-constancias .constancias-command-group {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 0;
+}
+
+html.qc-phone #section-constancias .constancias-command-group > input,
+html.qc-phone #section-constancias .constancias-command-group > select,
+html.qc-phone #section-constancias .constancia-date-bar {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 38px;
+}
+
+html.qc-phone #section-constancias .constancias-command-btn {
+  min-height: 38px;
+}
+
+/* —— Nueva constancia —— */
+html.qc-phone #adminLayout .content:has(#section-ocr:not(.hidden)) {
+  padding-bottom: calc(var(--ph-dock) + 24px + env(safe-area-inset-bottom, 0px));
+}
+
+html.qc-phone #section-ocr .ocr-workspace-card {
+  padding: 8px;
+}
+
+html.qc-phone #section-ocr .ocr-header-form.ocr-command-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: auto;
+  max-width: none;
+  margin: 0 0 8px;
+  padding: 10px;
+  transform: none;
+}
+
+html.qc-phone #section-ocr .ocr-command-group {
+  min-width: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+html.qc-phone #section-ocr .ocr-command-group.hidden {
+  display: none;
+}
+
+html.qc-phone #section-ocr .ocr-command-group > .ocr-command-label {
+  flex: 1 0 100%;
+}
+
+html.qc-phone #adminLayout #section-ocr .ocr-command-group > input:not([type="checkbox"]) {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 38px;
+}
+
+html.qc-phone #section-ocr .ocr-command-group--client {
+  grid-column: 1 / -1;
+}
+
+html.qc-phone #section-ocr .ocr-command-group--tottus-extra {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+html.qc-phone #section-ocr .ocr-command-group--tottus-extra.hidden {
+  display: none;
+}
+
+html.qc-phone #section-ocr .ocr-command-checks {
+  flex-wrap: wrap;
+}
+
+html.qc-phone #section-ocr .ocr-products-section-with-preview,
+html.qc-phone #section-ocr #ocrStandardProductsWrap {
+  flex-direction: column;
+  gap: 8px;
+  max-width: none;
+  margin: 0;
+}
+
+html.qc-phone #section-ocr .ocr-products-section-with-preview.hidden,
+html.qc-phone #section-ocr #ocrStandardProductsWrap.hidden {
+  display: none;
+}
+
+html.qc-phone #section-ocr .ocr-cencosud-products-wrap {
+  max-width: none;
+}
+
+html.qc-phone #section-ocr .ocr-products-section-with-preview > .ocr-products-scroll,
+html.qc-phone #adminLayout #section-ocr .ocr-products-scroll {
+  flex: none;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.qc-phone #section-ocr .ocr-products-table {
+  min-width: 1340px;
+}
+
+html.qc-phone #section-ocr .ocr-products-table td > input,
+html.qc-phone #section-ocr .ocr-products-table td input:not([type="checkbox"]) {
+  height: 38px;
+}
+
+html.qc-phone #section-ocr .ocr-products-table td .btn-mini {
+  opacity: 1;
+}
+
+html.qc-phone #section-ocr .ocr-products-section-with-preview > .ocr-table-preview-float {
+  position: static;
+  flex-direction: row;
+  align-self: flex-end;
+  order: -1;
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 14px 4px 6px;
+  font-size: 12px;
+}
+
+html.qc-phone #section-ocr:not(.hidden) .ocr-side-dock,
+html.qc-phone #adminLayout.sidebar-open #section-ocr:not(.hidden) .ocr-side-dock {
+  position: fixed;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  flex-direction: row;
+  width: auto;
+  gap: 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 -4px 16px rgba(12, 35, 64, 0.16);
+}
+
+html.qc-phone #section-ocr .ocr-dock-btn {
+  flex: 1 1 0;
+  flex-direction: row;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px;
+  font-size: 11px;
+}
+
+html.qc-phone #section-ocr .ocr-dock-btn.hidden {
+  display: none;
+}
+
+/* —— Inicio —— */
+html.qc-phone #section-home .home-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+/* —— Trasiegos y trazabilidad —— */
+html.qc-phone #adminLayout .trasiegos-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.qc-phone #adminLayout .trasiegos-table {
+  min-width: 1300px;
+}
+
+/* —— Ventanas emergentes —— */
+html.qc-phone body.page-admin .modal-backdrop {
+  padding: 8px;
+}
+
+html.qc-phone #adminLayout #traceReportModal.modal-backdrop.show {
+  padding: 8px;
+}
+
+html.qc-phone body.page-admin .modal-backdrop .modal {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* —— Horizontal: poca altura, más columnas —— */
+@media (orientation: landscape) {
+  html.qc-phone {
+    --ph-bar: 44px;
+    --ph-dock: 50px;
+  }
+
+  html.qc-phone #adminLayout .sidebar-toggle,
+  html.qc-phone #adminLayout .sidebar-home-btn {
+    top: 4px;
+    height: 36px;
+  }
+
+  html.qc-phone #adminLayout .page-header-actions .btn,
+  html.qc-phone #adminLayout .notif-bell-btn {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  html.qc-phone #adminLayout .sidebar-brand {
+    padding: 6px 58px 6px 14px;
+  }
+
+  html.qc-phone #adminLayout.sidebar-open .sidebar-toggle {
+    top: 8px;
+  }
+
+  html.qc-phone #adminLayout .sidebar-nav a {
+    min-height: 40px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  html.qc-phone #adminLayout .sidebar-user-chip {
+    display: none;
+  }
+
+  html.qc-phone #section-home .home-hero {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  html.qc-phone #section-home .home-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.qc-phone #section-ocr .ocr-header-form.ocr-command-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  html.qc-phone #section-ocr .ocr-command-group--client {
+    grid-column: span 2;
+  }
+
+  html.qc-phone #section-ocr .ocr-dock-btn {
+    min-height: 38px;
+  }
+
+  html.qc-phone body.page-admin .modal-backdrop .modal {
+    width: min(720px, calc(100vw - 16px));
+    padding: 14px;
+  }
+}

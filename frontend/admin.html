@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="/static/ui-mode.js?v=device1"></script>
+    <script src="/static/ui-mode.js?v=phone1"></script>
     <script>
       (function () {
         try {
@@ -15,7 +15,7 @@
     </script>
     <title>Panel · Control de Calidad Logística</title>
     <link rel="stylesheet" href="/static/theme-quality.css?v=icons-static1" />
-    <link rel="stylesheet" href="/static/auth-gate.css?v=buddy-spin1" />
+    <link rel="stylesheet" href="/static/auth-gate.css?v=phone1" />
     <style>
       #adminLayout { display: block; min-height: 100vh; position: relative; z-index: 1; }
       .env-impersonation-banner {
@@ -87,6 +87,7 @@
         width: calc(100% - 248px);
       }
     </style>
+    <link rel="stylesheet" href="/static/phone.css?v=1" />
   </head>
   <body class="page-admin auth-locked">
     <div id="authLogin" class="auth-screen auth-login-screen" role="dialog" aria-label="Inicio de sesión">
@@ -1508,6 +1509,7 @@
       const sidebarHomeBtn = document.getElementById("sidebarHomeBtn");
       const sidebarBackdrop = document.getElementById("sidebarBackdrop");
       const sidebarEl = document.getElementById("sidebar");
+      const isPhonePanel = document.documentElement.classList.contains("qc-phone");
 
       function updateSidebarBackdrop() {
         if (!sidebarBackdrop || !adminLayout) return;
@@ -6001,6 +6003,7 @@
           if (!link) return;
           event.preventDefault();
           showSection(link.dataset.target, true);
+          if (isPhonePanel) setSidebarOpen(false);
         });
       }
 
@@ -6413,7 +6416,7 @@
         });
         showHomeDashboard();
         // Abrir menú en escritorio para que no quede “atrapado” cerrado
-        if (window.matchMedia && window.matchMedia("(min-width: 769px)").matches) {
+        if (!isPhonePanel && window.matchMedia && window.matchMedia("(min-width: 769px)").matches) {
           setSidebarOpen(true);
         }
       });

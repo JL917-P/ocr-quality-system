@@ -293,3 +293,43 @@ body:not(.auth-locked) .auth-screen {
     transform: translateY(0);
   }
 }
+
+/* Teléfono en horizontal: el acceso completo cabe sin cortarse */
+@media (orientation: landscape) and (max-height: 540px) {
+  .auth-login-screen {
+    padding: 8px;
+    overflow-y: auto;
+  }
+
+  .auth-login-card {
+    width: min(440px, 94vw);
+    margin: auto;
+    padding: 12px 24px;
+  }
+
+  .auth-avatar {
+    height: 56px;
+    margin-bottom: 4px;
+  }
+
+  .auth-field {
+    margin-bottom: 8px;
+    padding: 4px 14px;
+  }
+
+  .auth-field input {
+    height: 38px;
+  }
+
+  .auth-login-row {
+    margin: 4px 0 8px;
+  }
+
+  .auth-login-btn {
+    padding: 11px;
+  }
+
+  .auth-login-error {
+    margin-bottom: 0;
+  }
+}
